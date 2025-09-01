@@ -1,0 +1,65 @@
+# AI Workflow gitignore
+
+# Thoughts repository (separate git repo)
+thoughts/.git/
+
+# Index is generated
+.claude/index/
+
+# Test artifacts
+coverage/
+.coverage
+htmlcov/
+*.cover
+.pytest_cache/
+junit.xml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+
+# JavaScript/TypeScript  
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+*.tsbuildinfo
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+vendor/
+
+# Rust
+target/
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Temporary
+*.tmp
+*.bak
+*.log
+tmp/
+temp/

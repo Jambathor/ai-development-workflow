@@ -1,0 +1,62 @@
+#!/bin/bash
+# Pre-commit hook that enforces TDD practices
+
+set -e
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+echo -e "${YELLOW}Running pre-commit checks...${NC}"
+
+# Check for tests
+if ! find . -type f \( -name "*test*" -o -name "*spec*" \) | grep -q .; then
+    echo -e "${RED}❌ ERROR: No tests found!${NC}"
+    echo -e "${RED}This project requires Test-Driven Development.${NC}"
+    echo ""
+    echo "Create a test file first:"
+    echo "  - Python: test_feature.py"
+    echo "  - JavaScript: feature.test.js"
+    echo "  - Go: feature_test.go"
+    exit 1
+fi
+
+# Run tests
+echo -e "${YELLOW}Running tests...${NC}"
+if ! make test > /tmp/test-output.txt 2>&1; then
+    echo -e "${RED}❌ Tests are failing!${NC}"
+    echo ""
+    cat /tmp/test-output.txt
+    echo ""
+    echo -e "${RED}Fix the tests before committing.${NC}"
+    echo "Run 'make test' to see full output."
+    rm /tmp/test-output.txt
+    exit 1
+fi
+rm -f /tmp/test-output.txt
+
+# Check for TODO(0) - critical issues
+if git diff --cached --name-only | xargs grep -l "TODO(0)" 2>/dev/null; then
+    echo -e "${RED}❌ Found TODO(0) (critical issues) in staged files!${NC}"
+    echo "These must be resolved before committing:"
+    git diff --cached --name-only | xargs grep -n "TODO(0)" 2>/dev/null
+    exit 1
+fi
+
+# Check test-to-code ratio for new files
+test_files=$(git diff --cached --name-only | grep -E "(test|spec)" | wc -l)
+src_files=$(git diff --cached --name-only | grep -vE "(test|spec|Makefile|README|\.)" | wc -l)
+
+if [ "$src_files" -gt 0 ] && [ "$test_files" -eq 0 ]; then
+    echo -e "${YELLOW}⚠️  Warning: Adding source files without tests${NC}"
+    echo "Consider adding tests for your new code."
+    echo "Continue anyway? (y/n)"
+    read -r response
+    if [[ ! "$response" =~ ^[Yy]$ ]]; then
+        exit 1
+    fi
+fi
+
+echo -e "${GREEN}✅ Pre-commit checks passed${NC}"
